@@ -42,7 +42,13 @@ RUN CGO_ENABLED=1 GOEXPERIMENT=strictfipsruntime GOOS=${TARGETOS:-linux} GOARCH=
 # UBI-minimal (not distroless/static) because the FIPS binaries are dynamically
 # linked and load libcrypto/libssl at runtime; a static-only base has no OpenSSL.
 FROM registry.access.redhat.com/ubi9/ubi-minimal:latest
-RUN microdnf install -y openssl-libs ca-certificates && microdnf clean all
+# No package install step: ubi9-minimal already ships openssl-libs and
+# ca-certificates, which the FIPS binaries below load at runtime. An install
+# step here breaks hermetic Konflux builds — the RPM lockfile excludes
+# packages already present in the base image, so no local repo is injected
+# and microdnf falls back to the unreachable cdn-ubi.redhat.com.
+# Verify instead of install:
+RUN rpm -q openssl-libs ca-certificates
 WORKDIR /
 COPY --from=builder /workspace/manager .
 COPY --from=builder /workspace/skill-loader /skill-loader
