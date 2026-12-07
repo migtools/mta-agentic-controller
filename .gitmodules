@@ -1,3 +1,6 @@
 [submodule "images/agent-base/goose-src"]
 	path = images/agent-base/goose-src
 	url = https://github.com/aaif-goose/goose
+	# Pin to a released tag so dependency bumps (Cargo.lock) only enter via
+	# deliberate submodule updates. Keep in sync with the pinned commit above.
+	branch = v1.62.0
